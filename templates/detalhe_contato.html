@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Detalhes de {{ contato['nome'] }}</h1>
+        <a href="{{ url_for('contatos') }}" class="btn btn-secondary">Voltar para Contatos</a>
+    </div>
+
+    <!-- Resumo do Saldo do Contato -->
+    <div class="card mb-4">
+        <div class="card-header">
+            Balanço com {{ contato['nome'] }} ({{ contato['tipo'] }})
+        </div>
+        <div class="card-body">
+            <h5 class="card-title">Saldo Líquido:
+                <span class="{% if saldo_contato >= 0 %}text-success{% else %}text-danger{% endif %}">
+                    R$ {{ "%.2f"|format(saldo_contato) }}
+                </span>
+            </h5>
+            <p class="card-text">
+                {% if saldo_contato > 0 %}
+                Você tem um crédito de R$ {{ "%.2f"|format(saldo_contato) }} com este contato.
+                {% elif saldo_contato < 0 %}
+                Você deve R$ {{ "%.2f"|format(saldo_contato|abs) }} para este contato.
+                {% else %}
+                O saldo com este contato está zerado.
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    <!-- Formulário para Abatimento de Saldo -->
+    {% if saldo_contato != 0 %}
+    <div class="card mb-4">
+        <div class="card-header">
+            Realizar Abatimento de Saldo
+        </div>
+        <div class="card-body">
+            <form action="{{ url_for('abater_saldo', contato_id=contato['id']) }}" method="post">
+                <p>Isso criará uma transação de acerto para zerar o saldo com este contato.</p>
+                <button type="submit" class="btn btn-warning">Zerar Saldo</button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Histórico de Transações com o Contato -->
+    <div class="card">
+        <div class="card-header">
+            Histórico de Transações
+        </div>
+        <div class="card-body">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Descrição</th>
+                        <th>Valor (R$)</th>
+                        <th>Tipo</th>
+                        <th>Data</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for transacao in transacoes_contato %}
+                    <tr>
+                        <td>{{ transacao['descricao'] }}</td>
+                        <td class="{{ 'text-success' if transacao['tipo'] == 'Ganho' else 'text-danger' }}">
+                            {{ "%.2f"|format(transacao['valor']) }}
+                        </td>
+                        <td>
+                            <span class="badge {{ 'badge-success' if transacao['tipo'] == 'Ganho' else 'badge-danger' }}">
+                                {{ transacao['tipo'] }}
+                            </span>
+                        </td>
+                        <td>{{ transacao['data'] }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center">Nenhuma transação com este contato.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4">Gerenciar Contatos</h1>
+
+    <div class="row">
+        <!-- Formulário para Adicionar Novo Contato -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    Adicionar Novo Contato
+                </div>
+                <div class="card-body">
+                    <form action="{{ url_for('add_contato') }}" method="post">
+                        <div class="form-group">
+                            <label for="nome">Nome do Contato</label>
+                            <input type="text" class="form-control" id="nome" name="nome" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="tipo">Tipo</label>
+                            <select class="form-control" id="tipo" name="tipo">
+                                <option value="Fornecedor">Fornecedor</option>
+                                <option value="Cliente">Cliente</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Adicionar</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lista de Contatos Existentes -->
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    Lista de Contatos
+                </div>
+                <div class="card-body">
+                    <ul class="list-group">
+                        {% for contato in contatos %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <a href="{{ url_for('detalhe_contato', contato_id=contato['id']) }}">{{ contato['nome'] }}</a>
+                            <span class="badge badge-secondary">{{ contato['tipo'] }}</span>
+                        </li>
+                        {% else %}
+                        <li class="list-group-item">Nenhum contato cadastrado.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">Voltar para a Página Principal</a>
+    </div>
+</div>
+{% endblock %}
